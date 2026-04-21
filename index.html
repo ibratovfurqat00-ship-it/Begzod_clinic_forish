@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Begzodjon Clinic PRO</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#05070c;
+  color:#d0eaff;
+}
+
+/* HEADER */
+header{
+  text-align:center;
+  padding:40px;
+  background:linear-gradient(135deg,#000,#002b45,#000);
+  border-bottom:2px solid #00c3ff;
+}
+header h1{
+  font-size:42px;
+  margin:0;
+  color:#00c3ff;
+  text-shadow:0 0 20px #00c3ff;
+}
+
+/* SECTIONS */
+section{
+  max-width:1000px;
+  margin:auto;
+  padding:25px;
+}
+
+h2{ color:#00c3ff; }
+
+/* SERVICES */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:#0f1720;
+  border:1px solid #00aaff33;
+  padding:15px;
+  border-radius:12px;
+  text-align:center;
+}
+
+/* FORM */
+input,select{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #00aaff;
+  background:#0f1720;
+  color:white;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:#00c3ff;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* LIST */
+.list{
+  background:#0f1720;
+  border:1px solid #00aaff33;
+  padding:10px;
+  border-radius:10px;
+  margin-top:15px;
+}
+
+.item{
+  padding:10px;
+  border-bottom:1px solid #00aaff22;
+}
+
+.item b{
+  color:#00c3ff;
+}
+
+/* ADMIN */
+.admin{
+  background:#0f1720;
+  padding:15px;
+  border-radius:10px;
+  border:1px solid #00aaff33;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🦷 Begzodjon Clinic</h1>
+  <p>Professional Dental System</p>
+</header>
+
+<!-- SERVICES -->
+<section>
+<h2>⚡ Xizmatlar</h2>
+
+<div class="grid">
+  <div class="card">🦷 Davolash</div>
+  <div class="card">🪥 Plomba</div>
+  <div class="card">🦷 Tish olish</div>
+  <div class="card">😁 Oqartirish</div>
+  <div class="card">💬 Bepul maslahat</div>
+</div>
+</section>
+
+<!-- BOOKING -->
+<section>
+<h2>📅 Navbatga yozilish</h2>
+
+<input id="name" placeholder="Ismingiz">
+
+<select id="service">
+  <option>Tish davolash</option>
+  <option>Plomba</option>
+  <option>Tish olish</option>
+  <option>Oqartirish</option>
+  <option>Bepul maslahat</option>
+</select>
+
+<button onclick="add()">Yozilish</button>
+
+</section>
+
+<!-- QUEUE -->
+<section>
+<h2>📊 Navbat</h2>
+
+<p><b>Hozirgi bemor:</b> <span id="current">Bo‘sh</span></p>
+
+<div id="list" class="list"></div>
+
+</section>
+
+<!-- ADMIN -->
+<section>
+<h2>👨‍⚕️ Shifokor paneli</h2>
+
+<div class="admin">
+<button onclick="nextPatient()">➡ Keyingi bemorni chaqirish</button>
+<button onclick="clearAll()">🗑 Bugungi navbatni tozalash</button>
+</div>
+
+</section>
+
+<script>
+
+// 🕛 HAR KUN RESET
+const today = new Date().toISOString().split("T")[0];
+const key = "clinic_" + today;
+
+let queue = JSON.parse(localStorage.getItem(key)) || [];
+
+function save(){
+  localStorage.setItem(key, JSON.stringify(queue));
+}
+
+// ➕ Yozilish
+function add(){
+
+  let name = document.getElementById("name").value;
+  let service = document.getElementById("service").value;
+
+  if(!name) return alert("Ism kiriting!");
+
+  queue.push({
+    number: queue.length + 1,
+    name,
+    service
+  });
+
+  save();
+  update();
+}
+
+// ➡ keyingi bemor
+function nextPatient(){
+  queue.shift();
+  save();
+  update();
+}
+
+// 🗑 hammasini o‘chirish
+function clearAll(){
+  if(confirm("Haqiqatan o‘chirasanmi?")){
+    queue = [];
+    save();
+    update();
+  }
+}
+
+// 📊 UPDATE
+function update(){
+
+  document.getElementById("current").innerText =
+    queue.length ? queue[0].number + ". " + queue[0].name : "Bo‘sh";
+
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  queue.forEach((p)=>{
+    let div = document.createElement("div");
+    div.className = "item";
+
+    div.innerHTML = `
+      <b>${p.number}.</b> ${p.name} — ${p.service}
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+update();
+
+</script>
+
+</body>
+</html>
